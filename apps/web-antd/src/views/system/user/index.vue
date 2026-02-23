@@ -38,7 +38,7 @@ const columns: VxeTableGridOptions['columns'] = [
     width: 100,
     slots: { default: 'status' },
   },
-  { field: 'createTime', title: '创建时间', width: 180 },
+  { field: 'create_time', title: '创建时间', width: 180 },
   {
     field: 'action',
     title: '操作',

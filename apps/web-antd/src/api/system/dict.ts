@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-const API_PREFIX = '';
+const API_PREFIX = '/dict';
 
 export interface SysDict {
   id: number;
@@ -32,29 +32,57 @@ export interface SysDictParams {
 }
 
 export function getDictList(params?: SysDictParams) {
-  return requestClient.get<{ list: SysDict[]; count: number }>(`${API_PREFIX}/dict/list`, { params });
+  return requestClient.get<{ list: SysDict[]; count: number }>(`${API_PREFIX}/list`, { params });
 }
 
 export function getDictDetail(id: number) {
-  return requestClient.get<SysDict>(`${API_PREFIX}/dict/info`,{params:{id}});
+  return requestClient.get<SysDict>(`${API_PREFIX}/info`, { params: { id } });
+}
+
+export function getDictAll() {
+  return requestClient.get<SysDict[]>(`${API_PREFIX}/all`);
 }
 
 export function createDict(data: Partial<SysDict>) {
-  return requestClient.post<SysDict>(`${API_PREFIX}/dict/add`, data);
+  return requestClient.post<SysDict>(`${API_PREFIX}/add`, data);
 }
 
 export function updateDict(id: number, data: Partial<SysDict>) {
-  return requestClient.post<SysDict>(`${API_PREFIX}/dict/update`, { id, ...data });
+  return requestClient.post<SysDict>(`${API_PREFIX}/update`, { id, ...data });
+}
+
+export function updateDictStatus(id: number, status: number) {
+  return requestClient.post(`${API_PREFIX}/update_status`, { id, status });
 }
 
 export function deleteDict(id: number) {
-  return requestClient.delete(`${API_PREFIX}/dict/${id}`);
+  return requestClient.post(`${API_PREFIX}/delete`, { id });
 }
 
-export function getDictItems(dictCode: string) {
-  return requestClient.get<SysDictItem[]>(`${API_PREFIX}/dict/${dictCode}/items`);
+export function getDictItemsByCode(dictCode: string) {
+  return requestClient.get<SysDictItem[]>(`${API_PREFIX}/items_by_code`, { params: { dict_code: dictCode } });
 }
 
-export function updateDictItems(dictId: number, items: Partial<SysDictItem>[]) {
-  return requestClient.put(`${API_PREFIX}/dict/${dictId}/items`, { items });
+export function updateDictItems(dictCode: string, items: Partial<SysDictItem>[]) {
+  return requestClient.post(`${API_PREFIX}/update_items`, { dict_code: dictCode, items });
+}
+
+export function getDictItemList(dictId: number) {
+  return requestClient.get<SysDictItem[]>(`${API_PREFIX}/item/list`, { params: { dict_id: dictId } });
+}
+
+export function createDictItem(data: Partial<SysDictItem>) {
+  return requestClient.post<SysDictItem>(`${API_PREFIX}/item/add`, data);
+}
+
+export function updateDictItem(id: number, data: Partial<SysDictItem>) {
+  return requestClient.post<SysDictItem>(`${API_PREFIX}/item/update`, { id, ...data });
+}
+
+export function updateDictItemStatus(id: number, status: number) {
+  return requestClient.post(`${API_PREFIX}/item/update_status`, { id, status });
+}
+
+export function deleteDictItem(id: number) {
+  return requestClient.post(`${API_PREFIX}/item/delete`, { id });
 }

@@ -51,7 +51,7 @@ export function getUserDetail(id: number) {
 }
 
 export function createUser(data: SysUserForm) {
-  return requestClient.post<SysUser>(`${API_PREFIX}/sys_admin`, data);
+  return requestClient.post<SysUser>(`${API_PREFIX}/sys_admin/add`, data);
 }
 
 export function updateUser(data: SysUserForm) {
