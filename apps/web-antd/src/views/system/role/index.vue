@@ -1,6 +1,11 @@
-<script setup lang="ts">
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SysRole } from '#/api/system/role';
+<script lang="ts" setup>
+import type { Recordable } from '@vben/types';
+
+import type {
+  OnActionClickParams,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table';
+import type { SystemRoleApi } from '#/api/system/role';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { Plus } from '@vben/icons';
@@ -8,73 +13,25 @@ import { Plus } from '@vben/icons';
 import { Button, message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import {
-  createRole,
-  deleteRole,
-  getRoleList,
-  updateRole,
-} from '#/api/system/role';
+import { deleteRole, getRoleList, updateRole,updateStatus } from '#/api/system/role';
+import { $t } from '#/locales';
 
+import { useColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
-
-defineOptions({ name: 'SystemRole' });
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-const columns: VxeTableGridOptions['columns'] = [
-  { field: 'id', title: 'ID', width: 80 },
-  { field: 'role_name', title: '角色名称', width: 150 },
-  { field: 'role_code', title: '角色编码', width: 150 },
-  { field: 'sort', title: '排序', width: 80 },
-  {
-    field: 'status',
-    title: '状态',
-    width: 100,
-    slots: { default: 'status' },
-  },
-  { field: 'create_time', title: '创建时间', width: 180 },
-  {
-    field: 'action',
-    title: '操作',
-    width: 180,
-    fixed: 'right',
-    slots: { default: 'action' },
-  },
-];
-
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    schema: [
-      {
-        component: 'Input',
-        fieldName: 'role_name',
-        label: '角色名称',
-      },
-      {
-        component: 'Input',
-        fieldName: 'role_code',
-        label: '角色编码',
-      },
-      {
-        component: 'Select',
-        componentProps: {
-          allowClear: true,
-          options: [
-            { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
-          ],
-        },
-        fieldName: 'status',
-        label: '状态',
-      },
-    ],
+    fieldMappingTime: [['create_time', ['start_time', 'end_time']]],
+    schema: useGridFormSchema(),
     submitOnChange: true,
   },
   gridOptions: {
-    columns,
+    columns: useColumns(onActionClick, onStatusChange),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -95,6 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: {
       keyField: 'id',
     },
+
     toolbarConfig: {
       custom: true,
       export: false,
@@ -102,53 +60,108 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
       zoom: true,
     },
-  } as VxeTableGridOptions,
+  } as VxeTableGridOptions<SystemRoleApi.SystemRole>,
 });
 
-function onCreate() {
-  formDrawerApi.setData({}).open();
+function onActionClick(e: OnActionClickParams<SystemRoleApi.SystemRole>) {
+  switch (e.code) {
+    case 'delete': {
+      onDelete(e.row);
+      break;
+    }
+    case 'edit': {
+      onEdit(e.row);
+      break;
+    }
+  }
 }
 
-function onEdit(row: SysRole) {
+/**
+ * 将Antd的Modal.confirm封装为promise，方便在异步函数中调用。
+ * @param content 提示内容
+ * @param title 提示标题
+ */
+function confirm(content: string, title: string) {
+  return new Promise((reslove, reject) => {
+    Modal.confirm({
+      content,
+      onCancel() {
+        reject(new Error('已取消'));
+      },
+      onOk() {
+        reslove(true);
+      },
+      title,
+    });
+  });
+}
+
+/**
+ * 状态开关即将改变
+ * @param newStatus 期望改变的状态值
+ * @param row 行数据
+ * @returns 返回false则中止改变，返回其他值（undefined、true）则允许改变
+ */
+async function onStatusChange(
+  newStatus: number,
+  row: SystemRoleApi.SystemRole,
+) {
+  const status: Recordable<string> = {
+    2: '禁用',
+    1: '启用',
+  };
+  try {
+    newStatus = newStatus === 1 ? 1 : 2;
+    await confirm(
+      `你要将${row.role_name}的状态切换为 【${status[newStatus]}】 吗？`,
+      `切换状态`,
+    );
+    await updateStatus(row.id, newStatus);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function onEdit(row: SystemRoleApi.SystemRole) {
   formDrawerApi.setData(row).open();
 }
 
-function onDelete(row: SysRole) {
-  Modal.confirm({
-    title: '确认删除',
-    content: `确定要删除角色 "${row.role_name}" 吗？`,
-    onOk: async () => {
-      await deleteRole(row.id);
-      message.success('删除成功');
-      onRefresh();
-    },
+function onDelete(row: SystemRoleApi.SystemRole) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+    key: 'action_process_msg',
   });
+  deleteRole(row.id)
+    .then(() => {
+      message.success({
+        content: $t('ui.actionMessage.deleteSuccess', [row.name]),
+        key: 'action_process_msg',
+      });
+      onRefresh();
+    })
+    .catch(() => {
+      hideLoading();
+    });
 }
 
 function onRefresh() {
   gridApi.query();
 }
-</script>
 
+function onCreate() {
+  formDrawerApi.setData({}).open();
+}
+</script>
 <template>
   <Page auto-content-height>
     <FormDrawer @success="onRefresh" />
-    <Grid table-title="角色管理">
+    <Grid :table-title="$t('system.role.list')">
       <template #toolbar-tools>
         <Button type="primary" @click="onCreate">
           <Plus class="size-5" />
-          新增角色
-        </Button>
-      </template>
-      <template #status="{ row }">
-        <span :class="row.status === 1 ? 'text-green-500' : 'text-red-500'">
-          {{ row.status === 1 ? '启用' : '禁用' }}
-        </span>
-      </template>
-      <template #action="{ row }">
-        <Button type="link" size="small" @click="onEdit(row)">编辑</Button>
-        <Button type="link" size="small" danger @click="onDelete(row)">
-          删除
+          {{ $t('ui.actionTitle.create', [$t('system.role.name')]) }}
         </Button>
       </template>
     </Grid>

@@ -1,68 +1,74 @@
+import type { Recordable } from '@vben/types';
+
 import { requestClient } from '#/api/request';
 
-const API_PREFIX = '';
-
-export interface SysRole {
-  id: number;
-  role_name: string;
-  role_code: string;
-  sort: number;
-  status: number;
-  remark?: string;
-  create_time: string;
-  update_time: string;
+export namespace SystemRoleApi {
+  export interface SystemRole {
+    [key: string]: any;
+    id: string;
+    role_name: string;
+    role_code: string;
+    sort: number;
+    menu_ids: string[];
+    remark?: string;
+    status: 0 | 1;
+    create_time: string;
+  }
 }
 
-export interface SysRoleParams {
-  page?: number;
-  limit?: number;
-  role_name?: string;
-  role_code?: string;
-  status?: number;
+/**
+ * 获取角色列表数据
+ */
+// async function getRoleList(params: Recordable<any>) {
+//   return requestClient.get<Array<SystemRoleApi.SystemRole>>(
+//     '/role/list',
+//     { params },
+//   );
+// }
+
+async function getRoleList(params?: Recordable<any>) {
+  return requestClient.get<{ list: Array<SystemRoleApi.SystemRole>; count: number }>(`/role/list`, { params });
 }
 
-export interface SysRoleForm {
-  id?: number;
-  role_name: string;
-  role_code: string;
-  sort?: number;
-  status?: number;
-  remark?: string;
-  menu_ids?: number[];
+/**
+ * 创建角色
+ * @param data 角色数据
+ */
+async function createRole(data: Omit<SystemRoleApi.SystemRole, 'id'>) {
+  return requestClient.post('/role/add', data);
 }
 
-export function getRoleList(params?: SysRoleParams) {
-  return requestClient.get<{ list: SysRole[]; count: number }>(`${API_PREFIX}/role/list`, { params });
+/**
+ * 更新角色
+ *
+ * @param id 角色 ID
+ * @param data 角色数据
+ */
+async function updateRole(
+  id: string,
+  data: Omit<SystemRoleApi.SystemRole, 'id'>,
+) {
+  return requestClient.post(`/role/update`, { id, ...data });
+}
+/**
+ * 更新状态
+ * @param id  
+ * @param status 
+ * @returns 
+ */
+async function updateStatus(
+  id: string,
+  status: number,
+) {
+  return requestClient.post(`/role/update_status`, { id, status });
 }
 
-export function getAllRoles() {
-  return requestClient.get<SysRole[]>(`${API_PREFIX}/role/all`);
+/**
+ * 删除角色
+ * @param id 角色 ID
+ */
+async function deleteRole(id: string) {
+  return requestClient.post(`/role/delete`, { id });
 }
 
-export function getRoleDetail(id: number) {
-  return requestClient.get<SysRole>(`${API_PREFIX}/role/info`, { params: { id } });
-}
-
-export function createRole(data: SysRoleForm) {
-  return requestClient.post<SysRole>(`${API_PREFIX}/role/add`, data);
-}
-
-export function updateRole(id: number, data: SysRoleForm) {
-  return requestClient.post<SysRole>(`${API_PREFIX}/role/update`, { id, ...data });
-}
-
-export function updateStatus(id: number, status: number) {
-  return requestClient.post<SysRole>(`${API_PREFIX}/role/update_status`, { id, status });
-}
-
-export function deleteRole(id: number) {
-  return requestClient.post(`${API_PREFIX}/role/delete`, { id });
-}
-
-export function getRoleMenus(id: number) {
-  return requestClient.get<number[]>(`${API_PREFIX}/role/${id}/menus`);
-}
-
-export function updateRoleMenus(id: number, menuIds: number[]) {
-  return requestClient.post(`${API_PREFIX}/role/update_menus`, {id, menuIds });
-}
+export { createRole, deleteRole, getRoleList, updateRole,updateStatus };

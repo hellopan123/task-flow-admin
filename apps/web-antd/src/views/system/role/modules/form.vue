@@ -1,127 +1,142 @@
-<script setup lang="ts">
-import type { SysRoleForm } from '#/api/system/role';
+<script lang="ts" setup>
+import type { DataNode } from 'ant-design-vue/es/tree';
 
-import { computed, ref } from 'vue';
+import type { Recordable } from '@vben/types';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import type { SystemRoleApi } from '#/api/system/role';
 
-import {
-  Button,
-  Form,
-  FormItem,
-  Input,
-  InputNumber,
-  message,
-  Radio,
-  RadioGroup,
-  Textarea,
-} from 'ant-design-vue';
+import { computed, nextTick, ref } from 'vue';
 
+import { Tree, useVbenDrawer } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
+
+import { Spin } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { getMenuList } from '#/api/system/menu';
 import { createRole, updateRole } from '#/api/system/role';
+import { $t } from '#/locales';
 
+import { useFormSchema } from '../data';
+
+const emits = defineEmits(['success']);
+
+const formData = ref<SystemRoleApi.SystemRole>();
+
+const [Form, formApi] = useVbenForm({
+  schema: useFormSchema(),
+  showDefaultActions: false,
+});
+
+const permissions = ref<DataNode[]>([]);
+const loadingPermissions = ref(false);
+
+const id = ref();
 const [Drawer, drawerApi] = useVbenDrawer({
-  onOpenChange: async (isOpen) => {
+  async onConfirm() {
+    const { valid } = await formApi.validate();
+    if (!valid) return;
+    const values = await formApi.getValues();
+    drawerApi.lock();
+    (id.value ? updateRole(id.value, values) : createRole(values))
+      .then(() => {
+        emits('success');
+        drawerApi.close();
+      })
+      .catch(() => {
+        drawerApi.unlock();
+      });
+  },
+
+  async onOpenChange(isOpen) {
     if (isOpen) {
-      const data = drawerApi.getData<SysRoleForm>();
-      if (data?.id) {
-        isEdit.value = true;
-        formData.value = { ...data };
+      const data = drawerApi.getData<SystemRoleApi.SystemRole>();
+      formApi.resetForm();
+
+      if (data) {
+        formData.value = data;
+        id.value = data.id;
       } else {
-        isEdit.value = false;
-        formData.value = {
-          role_name: '',
-          role_code: '',
-          sort: 0,
-          status: 1,
-          remark: '',
-          menu_ids: [],
-        };
+        id.value = undefined;
+      }
+
+      if (permissions.value.length === 0) {
+        await loadPermissions();
+      }
+      // Wait for Vue to flush DOM updates (form fields mounted)
+      await nextTick();
+      if (data) {
+        formApi.setValues(data);
       }
     }
   },
 });
 
-defineOptions({ name: 'RoleForm' });
+async function loadPermissions() {
+  loadingPermissions.value = true;
+  try {
+    const res = await getMenuList();
+    permissions.value = res as unknown as DataNode[];
+  } finally {
+    loadingPermissions.value = false;
+  }
+}
 
-const isEdit = ref(false);
-const loading = ref(false);
-
-const formData = ref<SysRoleForm>({
-  role_name: '',
-  role_code: '',
-  sort: 0,
-  status: 1,
-  remark: '',
-  menu_ids: [],
+const getDrawerTitle = computed(() => {
+  return formData.value?.id
+    ? $t('common.edit', $t('system.role.name'))
+    : $t('common.create', $t('system.role.name'));
 });
 
-const statusOptions = [
-  { label: '启用', value: 1 },
-  { label: '禁用', value: 2 },
-];
-
-const title = computed(() => (isEdit.value ? '编辑角色' : '新增角色'));
-
-const handleSubmit = async () => {
-  loading.value = true;
-  try {
-    if (isEdit.value && formData.value.id) {
-      await updateRole(formData.value.id, formData.value);
-      message.success('更新成功');
-    } else {
-      await createRole(formData.value);
-      message.success('创建成功');
-    }
-    drawerApi.close();
-    emit('success');
-  } finally {
-    loading.value = false;
+function getNodeClass(node: Recordable<any>) {
+  const classes: string[] = [];
+  if (node.value?.type === 'button') {
+    classes.push('inline-flex');
   }
-};
 
-const emit = defineEmits<{ success: [] }>();
+  return classes.join(' ');
+}
 </script>
-
 <template>
-  <Drawer :title="title" class="w-[500px]">
-    <Form :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }">
-      <FormItem label="角色名称" required>
-        <Input v-model:value="formData.role_name" placeholder="请输入角色名称" />
-      </FormItem>
-      <FormItem label="角色编码" required>
-        <Input
-          v-model:value="formData.role_code"
-          :disabled="isEdit"
-          placeholder="请输入角色编码"
-        />
-      </FormItem>
-      <FormItem label="排序">
-        <InputNumber v-model:value="formData.sort" :min="0" />
-      </FormItem>
-      <FormItem label="状态">
-        <RadioGroup v-model:value="formData.status">
-          <Radio
-            v-for="item in statusOptions"
-            :key="item.value"
-            :value="item.value"
+  <Drawer :title="getDrawerTitle">
+    <Form>
+      <template #menu_ids="slotProps">
+        <Spin :spinning="loadingPermissions" wrapper-class-name="w-full">
+          <Tree
+            :tree-data="permissions"
+            multiple
+            bordered
+            :default-expanded-level="2"
+            :get-node-class="getNodeClass"
+            v-bind="slotProps"
+            value-field="id"
+            label-field="meta.title"
+            icon-field="meta.icon"
           >
-            {{ item.label }}
-          </Radio>
-        </RadioGroup>
-      </FormItem>
-      <FormItem label="备注">
-        <Textarea
-          v-model:value="formData.remark"
-          placeholder="请输入备注"
-          :rows="3"
-        />
-      </FormItem>
+            <template #node="{ value }">
+              <IconifyIcon v-if="value.meta.icon" :icon="value.meta.icon" />
+              {{ $t(value.meta.title) }}
+            </template>
+          </Tree>
+        </Spin>
+      </template>
     </Form>
-    <template #footer>
-      <Button @click="drawerApi.close()">取消</Button>
-      <Button type="primary" :loading="loading" @click="handleSubmit">
-        确定
-      </Button>
-    </template>
   </Drawer>
 </template>
+<style lang="css" scoped>
+:deep(.ant-tree-title) {
+  .tree-actions {
+    display: none;
+    margin-left: 20px;
+  }
+}
+
+:deep(.ant-tree-title:hover) {
+  .tree-actions {
+    display: flex;
+    flex: auto;
+    justify-content: flex-end;
+    margin-left: 20px;
+  }
+}
+</style>
