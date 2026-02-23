@@ -29,12 +29,12 @@ const [Drawer, drawerApi] = useVbenDrawer({
       } else {
         isEdit.value = false;
         formData.value = {
-          roleName: '',
-          roleCode: '',
+          role_name: '',
+          role_code: '',
           sort: 0,
           status: 1,
           remark: '',
-          menuIds: [],
+          menu_ids: [],
         };
       }
     }
@@ -47,17 +47,17 @@ const isEdit = ref(false);
 const loading = ref(false);
 
 const formData = ref<SysRoleForm>({
-  roleName: '',
-  roleCode: '',
+  role_name: '',
+  role_code: '',
   sort: 0,
   status: 1,
   remark: '',
-  menuIds: [],
+  menu_ids: [],
 });
 
 const statusOptions = [
   { label: '启用', value: 1 },
-  { label: '禁用', value: 0 },
+  { label: '禁用', value: 2 },
 ];
 
 const title = computed(() => (isEdit.value ? '编辑角色' : '新增角色'));
@@ -86,11 +86,11 @@ const emit = defineEmits<{ success: [] }>();
   <Drawer :title="title" class="w-[500px]">
     <Form :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }">
       <FormItem label="角色名称" required>
-        <Input v-model:value="formData.roleName" placeholder="请输入角色名称" />
+        <Input v-model:value="formData.role_name" placeholder="请输入角色名称" />
       </FormItem>
       <FormItem label="角色编码" required>
         <Input
-          v-model:value="formData.roleCode"
+          v-model:value="formData.role_code"
           :disabled="isEdit"
           placeholder="请输入角色编码"
         />

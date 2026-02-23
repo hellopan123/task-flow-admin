@@ -26,8 +26,8 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
 
 const columns: VxeTableGridOptions['columns'] = [
   { field: 'id', title: 'ID', width: 80 },
-  { field: 'roleName', title: '角色名称', width: 150 },
-  { field: 'roleCode', title: '角色编码', width: 150 },
+  { field: 'role_name', title: '角色名称', width: 150 },
+  { field: 'role_code', title: '角色编码', width: 150 },
   { field: 'sort', title: '排序', width: 80 },
   {
     field: 'status',
@@ -35,7 +35,7 @@ const columns: VxeTableGridOptions['columns'] = [
     width: 100,
     slots: { default: 'status' },
   },
-  { field: 'createTime', title: '创建时间', width: 180 },
+  { field: 'create_time', title: '创建时间', width: 180 },
   {
     field: 'action',
     title: '操作',
@@ -50,12 +50,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: [
       {
         component: 'Input',
-        fieldName: 'roleName',
+        fieldName: 'role_name',
         label: '角色名称',
       },
       {
         component: 'Input',
-        fieldName: 'roleCode',
+        fieldName: 'role_code',
         label: '角色编码',
       },
       {
@@ -82,12 +82,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           const res = await getRoleList({
             page: page.currentPage,
-            pageSize: page.pageSize,
+            limit: page.pageSize,
             ...formValues,
           });
           return {
             items: res.list || [],
-            total: res.total || 0,
+            total: res.count || 0,
           };
         },
       },
@@ -116,7 +116,7 @@ function onEdit(row: SysRole) {
 function onDelete(row: SysRole) {
   Modal.confirm({
     title: '确认删除',
-    content: `确定要删除角色 "${row.roleName}" 吗？`,
+    content: `确定要删除角色 "${row.role_name}" 吗？`,
     onOk: async () => {
       await deleteRole(row.id);
       message.success('删除成功');

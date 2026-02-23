@@ -1,131 +1,162 @@
-<script setup lang="ts">
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SysMenu } from '#/api/system/menu';
+<script lang="ts" setup>
+import type {
+  OnActionClickParams,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
-import { Plus } from '@vben/icons';
+import { IconifyIcon, Plus } from '@vben/icons';
+import { $t } from '@vben/locales';
 
-import { Button, message, Modal } from 'ant-design-vue';
+import { MenuBadge } from '@vben-core/menu-ui';
+
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMenu, getMenuList } from '#/api/system/menu';
+import { deleteMenu, getMenuList, SystemMenuApi } from '#/api/system/menu';
 
+import { useColumns } from './data';
 import Form from './modules/form.vue';
-
-defineOptions({ name: 'SystemMenu' });
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-const columns: VxeTableGridOptions['columns'] = [
-  { field: 'id', title: 'ID', width: 80 },
-  { field: 'menuName', title: '菜单名称', width: 150 },
-  { field: 'menuCode', title: '菜单编码', width: 150 },
-  { field: 'menuType', title: '类型', width: 80, slots: { default: 'type' } },
-  { field: 'path', title: '路径', width: 150 },
-  { field: 'component', title: '组件', width: 150 },
-  { field: 'sort', title: '排序', width: 80 },
-  { field: 'status', title: '状态', width: 80, slots: { default: 'status' } },
-  { field: 'action', title: '操作', width: 150, fixed: 'right', slots: { default: 'action' } },
-];
-
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    schema: [
-      { component: 'Input', fieldName: 'menuName', label: '菜单名称' },
-      {
-        component: 'Select',
-        componentProps: {
-          allowClear: true,
-          options: [
-            { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
-          ],
-        },
-        fieldName: 'status',
-        label: '状态',
-      },
-    ],
-    submitOnChange: true,
-  },
   gridOptions: {
-    columns,
+    columns: useColumns(onActionClick),
     height: 'auto',
     keepSource: true,
+    pagerConfig: {
+      enabled: false,
+    },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          const res = await getMenuList({
-            page: page.currentPage,
-            pageSize: page.pageSize,
-            ...formValues,
-          });
-          return { items: res.list || [], total: res.total || 0 };
+        query: async (_params) => {
+          return await getMenuList();
         },
       },
     },
-    rowConfig: { keyField: 'id' },
-    toolbarConfig: { custom: true, export: false, refresh: true, search: true, zoom: true },
+    rowConfig: {
+      keyField: 'id',
+    },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: true,
+      zoom: true,
+    },
+    treeConfig: {
+      parentField: 'pid',
+      rowField: 'id',
+      transform: false,
+    },
   } as VxeTableGridOptions,
 });
 
-function onCreate() {
-  formDrawerApi.setData({}).open();
-}
-
-function onEdit(row: SysMenu) {
-  formDrawerApi.setData(row).open();
-}
-
-function onDelete(row: SysMenu) {
-  Modal.confirm({
-    title: '确认删除',
-    content: `确定要删除菜单 "${row.menuName}" 吗？`,
-    onOk: async () => {
-      await deleteMenu(row.id);
-      message.success('删除成功');
-      onRefresh();
-    },
-  });
+function onActionClick({
+  code,
+  row,
+}: OnActionClickParams<SystemMenuApi.SystemMenu>) {
+  switch (code) {
+    case 'append': {
+      onAppend(row);
+      break;
+    }
+    case 'delete': {
+      onDelete(row);
+      break;
+    }
+    case 'edit': {
+      onEdit(row);
+      break;
+    }
+    default: {
+      break;
+    }
+  }
 }
 
 function onRefresh() {
   gridApi.query();
 }
-</script>
+function onEdit(row: SystemMenuApi.SystemMenu) {
+  formDrawerApi.setData(row).open();
+}
+function onCreate() {
+  formDrawerApi.setData({}).open();
+}
+function onAppend(row: SystemMenuApi.SystemMenu) {
+  formDrawerApi.setData({ pid: row.id }).open();
+}
 
+function onDelete(row: SystemMenuApi.SystemMenu) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+    key: 'action_process_msg',
+  });
+  deleteMenu(row.id)
+    .then(() => {
+      message.success({
+        content: $t('ui.actionMessage.deleteSuccess', [row.name]),
+        key: 'action_process_msg',
+      });
+      onRefresh();
+    })
+    .catch(() => {
+      hideLoading();
+    });
+}
+</script>
 <template>
   <Page auto-content-height>
     <FormDrawer @success="onRefresh" />
-    <Grid table-title="菜单管理">
+    <Grid>
       <template #toolbar-tools>
         <Button type="primary" @click="onCreate">
           <Plus class="size-5" />
-          新增菜单
+          {{ $t('ui.actionTitle.create', [$t('system.menu.name')]) }}
         </Button>
       </template>
-      <template #type="{ row }">
-        <span
-          :class="{
-            'text-blue-500': row.menuType === 1,
-            'text-green-500': row.menuType === 2,
-            'text-orange-500': row.menuType === 3,
-          }"
-        >
-          {{ row.menuType === 1 ? '目录' : row.menuType === 2 ? '菜单' : '按钮' }}
-        </span>
-      </template>
-      <template #status="{ row }">
-        <span :class="row.status === 1 ? 'text-green-500' : 'text-red-500'">
-          {{ row.status === 1 ? '启用' : '禁用' }}
-        </span>
-      </template>
-      <template #action="{ row }">
-        <Button type="link" size="small" @click="onEdit(row)">编辑</Button>
-        <Button type="link" size="small" danger @click="onDelete(row)">删除</Button>
+      <template #title="{ row }">
+        <div class="flex w-full items-center gap-1">
+          <div class="size-5 flex-shrink-0">
+            <IconifyIcon
+              v-if="row.type === 'button'"
+              icon="carbon:security"
+              class="size-full"
+            />
+            <IconifyIcon
+              v-else-if="row.meta?.icon"
+              :icon="row.meta?.icon || 'carbon:circle-dash'"
+              class="size-full"
+            />
+          </div>
+          <span class="flex-auto">{{ $t(row.meta?.title) }}</span>
+          <div class="items-center justify-end"></div>
+        </div>
+        <MenuBadge
+          v-if="row.meta?.badge_type"
+          class="menu-badge"
+          :badge="row.meta.badge"
+          :badge-type="row.meta.badge_type"
+          :badge-variants="row.meta.badge_variants"
+        />
       </template>
     </Grid>
   </Page>
 </template>
+<style lang="scss" scoped>
+.menu-badge {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+
+  & > :deep(div) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+</style>

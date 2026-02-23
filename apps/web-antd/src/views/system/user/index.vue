@@ -72,7 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           allowClear: true,
           options: [
             { label: '启用', value: 1 },
-            { label: '禁用', value: 0 },
+            { label: '禁用', value: 2 },
           ],
         },
         fieldName: 'status',
@@ -134,7 +134,7 @@ function onDelete(row: SysUser) {
 }
 
 function onStatusChange(row: SysUser) {
-  const newStatus = row.status === 1 ? 0 : 1;
+  const newStatus = row.status === 1 ? 2 : 1;
   Modal.confirm({
     title: '切换状态',
     content: `确定要${newStatus === 1 ? '启用' : '禁用'}用户 "${row.username}" 吗？`,

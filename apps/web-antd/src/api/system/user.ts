@@ -47,7 +47,7 @@ export function getUserList(params: SysUserParams) {
 }
 
 export function getUserDetail(id: number) {
-  return requestClient.get<SysUser>(`${API_PREFIX}/sys_admin/${id}`);
+  return requestClient.get<SysUser>(`${API_PREFIX}/sys_admin/info`, { params: { id } });
 }
 
 export function createUser(data: SysUserForm) {
