@@ -1,23 +1,23 @@
 import { requestClient } from '#/api/request';
 
-const API_PREFIX = '/system';
+const API_PREFIX = '';
 
 export interface SysDict {
   id: number;
-  dictName: string;
-  dictCode: string;
+  dict_name: string;
+  dict_code: string;
   description?: string;
   status: number;
   remark?: string;
-  createTime: string;
+  create_time: string;
 }
 
 export interface SysDictItem {
   id: number;
-  dictId: number;
-  itemLabel: string;
-  itemValue: string;
-  itemStyle?: string;
+  dict_id: number;
+  item_label: string;
+  item_value: string;
+  item_style?: string;
   sort: number;
   status: number;
   remark?: string;
@@ -25,26 +25,26 @@ export interface SysDictItem {
 
 export interface SysDictParams {
   page?: number;
-  pageSize?: number;
-  dictName?: string;
-  dictCode?: string;
+  limit?: number;
+  dict_name?: string;
+  dict_code?: string;
   status?: number;
 }
 
 export function getDictList(params?: SysDictParams) {
-  return requestClient.get<{ list: SysDict[]; total: number }>(`${API_PREFIX}/dict/list`, { params });
+  return requestClient.get<{ list: SysDict[]; count: number }>(`${API_PREFIX}/dict/list`, { params });
 }
 
 export function getDictDetail(id: number) {
-  return requestClient.get<SysDict>(`${API_PREFIX}/dict/${id}`);
+  return requestClient.get<SysDict>(`${API_PREFIX}/dict/info`,{params:{id}});
 }
 
 export function createDict(data: Partial<SysDict>) {
-  return requestClient.post<SysDict>(`${API_PREFIX}/dict`, data);
+  return requestClient.post<SysDict>(`${API_PREFIX}/dict/add`, data);
 }
 
 export function updateDict(id: number, data: Partial<SysDict>) {
-  return requestClient.put<SysDict>(`${API_PREFIX}/dict/${id}`, data);
+  return requestClient.post<SysDict>(`${API_PREFIX}/dict/update`, { id, ...data });
 }
 
 export function deleteDict(id: number) {

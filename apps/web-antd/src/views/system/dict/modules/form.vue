@@ -28,8 +28,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
       } else {
         isEdit.value = false;
         formData.value = {
-          dictName: '',
-          dictCode: '',
+          dict_name: '',
+          dict_code: '',
           description: '',
           status: 1,
           remark: '',
@@ -45,8 +45,8 @@ const isEdit = ref(false);
 const loading = ref(false);
 
 const formData = ref<Partial<SysDict>>({
-  dictName: '',
-  dictCode: '',
+  dict_name: '',
+  dict_code: '',
   description: '',
   status: 1,
   remark: '',
@@ -83,11 +83,11 @@ const emit = defineEmits<{ success: [] }>();
   <Drawer :title="title" class="w-[500px]">
     <Form :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }">
       <FormItem label="字典名称" required>
-        <Input v-model:value="formData.dictName" placeholder="请输入字典名称" />
+        <Input v-model:value="formData.dict_name" placeholder="请输入字典名称" />
       </FormItem>
       <FormItem label="字典编码" required>
         <Input
-          v-model:value="formData.dictCode"
+          v-model:value="formData.dict_code"
           :disabled="isEdit"
           placeholder="请输入字典编码"
         />

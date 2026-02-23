@@ -22,8 +22,8 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
 
 const columns: VxeTableGridOptions['columns'] = [
   { field: 'id', title: 'ID', width: 80 },
-  { field: 'dictName', title: '字典名称', width: 150 },
-  { field: 'dictCode', title: '字典编码', width: 150 },
+  { field: 'dict_name', title: '字典名称', width: 150 },
+  { field: 'dict_code', title: '字典编码', width: 150 },
   { field: 'description', title: '描述', minWidth: 150 },
   {
     field: 'status',
@@ -31,7 +31,7 @@ const columns: VxeTableGridOptions['columns'] = [
     width: 100,
     slots: { default: 'status' },
   },
-  { field: 'createTime', title: '创建时间', width: 180 },
+  { field: 'create_time', title: '创建时间', width: 180 },
   {
     field: 'action',
     title: '操作',
@@ -46,12 +46,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: [
       {
         component: 'Input',
-        fieldName: 'dictName',
+        fieldName: 'dict_name',
         label: '字典名称',
       },
       {
         component: 'Input',
-        fieldName: 'dictCode',
+        fieldName: 'dict_code',
         label: '字典编码',
       },
       {
@@ -78,12 +78,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           const res = await getDictList({
             page: page.currentPage,
-            pageSize: page.pageSize,
+            limit: page.pageSize,
             ...formValues,
           });
           return {
             items: res.list || [],
-            total: res.total || 0,
+            total: res.count || 0,
           };
         },
       },
@@ -112,7 +112,7 @@ function onEdit(row: SysDict) {
 function onDelete(row: SysDict) {
   Modal.confirm({
     title: '确认删除',
-    content: `确定要删除字典 "${row.dictName}" 吗？`,
+    content: `确定要删除字典 "${row.dict_name}" 吗？`,
     onOk: async () => {
       await deleteDict(row.id);
       message.success('删除成功');
