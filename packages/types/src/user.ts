@@ -15,6 +15,8 @@ interface UserInfo extends BasicUserInfo {
    * accessToken
    */
   token: string;
+  
+  nickname: string;
 }
 
 export type { UserInfo };

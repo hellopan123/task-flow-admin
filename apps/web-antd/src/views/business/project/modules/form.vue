@@ -30,10 +30,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
       } else {
         isEdit.value = false;
         formData.value = {
-          projectName: '',
-          projectDesc: '',
-          startDate: '',
-          endDate: '',
+          project_name: '', 
+          project_code: '',
+          description: '',
+          start_date: '',
+          end_date: '',
           progress: 0,
           status: 1,
         };
@@ -48,10 +49,11 @@ const isEdit = ref(false);
 const loading = ref(false);
 
 const formData = ref<Partial<Project>>({
-  projectName: '',
-  projectDesc: '',
-  startDate: '',
-  endDate: '',
+  project_name: '',
+  project_code: '',
+  description: '',
+  start_date: '',
+  end_date: '',
   progress: 0,
   status: 1,
 });
@@ -88,16 +90,19 @@ const emit = defineEmits<{ success: [] }>();
   <Drawer :title="title" class="w-[500px]">
     <Form :label-col="{ span: 4 }" :wrapper-col="{ span: 20 }">
       <FormItem label="项目名称" required>
-        <Input v-model:value="formData.projectName" placeholder="请输入项目名称" />
+        <Input v-model:value="formData.project_name" placeholder="请输入项目名称" />
+      </FormItem>
+      <FormItem label="项目代码" required>
+        <Input v-model:value="formData.project_code" placeholder="请输入项目代码" />
       </FormItem>
       <FormItem label="项目描述">
-        <Textarea v-model:value="formData.projectDesc" placeholder="请输入项目描述" :rows="3" />
+        <Textarea v-model:value="formData.description" placeholder="请输入项目描述" :rows="3" />
       </FormItem>
       <FormItem label="开始日期">
-        <DatePicker v-model:value="formData.startDate" style="width: 100%" />
+        <DatePicker v-model:value="formData.start_date" style="width: 100%" />
       </FormItem>
       <FormItem label="结束日期">
-        <DatePicker v-model:value="formData.endDate" style="width: 100%" />
+        <DatePicker v-model:value="formData.end_date" style="width: 100%" />
       </FormItem>
       <FormItem label="进度">
         <InputNumber v-model:value="formData.progress" :min="0" :max="100" />

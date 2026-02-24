@@ -122,7 +122,8 @@ const menus = computed(() => [
 ]);
 
 const avatar = computed(() => {
-  return userStore.userInfo?.avatar ?? preferences.app.defaultAvatar;
+  //return userStore.userInfo?.avatar ?? preferences.app.defaultAvatar;
+  return preferences.app.defaultAvatar;
 });
 
 async function handleLogout() {
@@ -157,7 +158,7 @@ watch(
       await updateWatermark({
         content:
           content ||
-          `${userStore.userInfo?.username} - ${userStore.userInfo?.realName}`,
+          `${userStore.userInfo?.username} - ${userStore.userInfo?.nickname}`,
       });
     } else {
       destroyWatermark();
@@ -175,8 +176,8 @@ watch(
       <UserDropdown
         :avatar
         :menus
-        :text="userStore.userInfo?.realName"
-        description="ann.vben@gmail.com"
+        :text="userStore.userInfo?.username"
+        :description="userStore.userInfo?.nickname"
         tag-text="Pro"
         @logout="handleLogout"
       />

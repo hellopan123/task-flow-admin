@@ -21,18 +21,19 @@ const [FormDrawer, formDrawerApi] = useVbenDrawer({
 
 const columns: VxeTableGridOptions['columns'] = [
   { field: 'id', title: 'ID', width: 80 },
-  { field: 'projectName', title: '项目名称', width: 200 },
-  { field: 'projectDesc', title: '项目描述', minWidth: 200 },
+  { field: 'project_name', title: '项目名称', width: 200 },
+  { field: 'project_code', title: '项目代码', width: 200 },
+  { field: 'description', title: '项目描述', minWidth: 200 },
   { field: 'progress', title: '进度', width: 150, slots: { default: 'progress' } },
   { field: 'status', title: '状态', width: 100, slots: { default: 'status' } },
-  { field: 'createTime', title: '创建时间', width: 180 },
+  { field: 'create_time', title: '创建时间', width: 180 },
   { field: 'action', title: '操作', width: 180, fixed: 'right', slots: { default: 'action' } },
 ];
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: [
-      { component: 'Input', fieldName: 'projectName', label: '项目名称' },
+      { component: 'Input', fieldName: 'project_name', label: '项目名称' },
       {
         component: 'Select',
         componentProps: {
@@ -58,10 +59,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           const res = await getProjectList({
             page: page.currentPage,
-            pageSize: page.pageSize,
+            limit: page.pageSize,
             ...formValues,
           });
-          return { items: res.list || [], total: res.total || 0 };
+          return { items: res.list || [], total: res.count || 0 };
         },
       },
     },
@@ -94,7 +95,7 @@ function onStatusChange(row: Project) {
 function onDelete(row: Project) {
   Modal.confirm({
     title: '确认删除',
-    content: `确定要删除项目 "${row.projectName}" 吗？`,
+    content: `确定要删除项目 "${row.project_name}" 吗？`,
     onOk: async () => {
       await deleteProject(row.id);
       message.success('删除成功');
