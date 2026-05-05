@@ -8,7 +8,11 @@ import { Plus } from '@vben/icons';
 import { Button, message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteTkUser, getTkUserList, updateTkUserStatus } from '#/api/business/user';
+import {
+  deleteTkUser,
+  getTkUserList,
+  updateTkUserStatus,
+} from '#/api/business/user';
 
 import Form from './modules/form.vue';
 
@@ -28,14 +32,30 @@ const columns: VxeTableGridOptions['columns'] = [
   { field: 'position', title: '职位', width: 120 },
   { field: 'status', title: '状态', width: 100, slots: { default: 'status' } },
   { field: 'create_time', title: '注册时间', width: 180 },
-  { field: 'action', title: '操作', width: 150, fixed: 'right', slots: { default: 'action' } },
+  {
+    field: 'action',
+    title: '操作',
+    width: 150,
+    fixed: 'right',
+    slots: { default: 'action' },
+  },
 ];
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: [
-      { component: 'Input', fieldName: 'nickname', label: '昵称', componentProps: { allowClear: true } },
-      { component: 'Input', fieldName: 'phone', label: '手机号', componentProps: { allowClear: true } },
+      {
+        component: 'Input',
+        fieldName: 'nickname',
+        label: '昵称',
+        componentProps: { allowClear: true },
+      },
+      {
+        component: 'Input',
+        fieldName: 'phone',
+        label: '手机号',
+        componentProps: { allowClear: true },
+      },
       {
         component: 'Select',
         componentProps: {
@@ -68,12 +88,22 @@ const [Grid, gridApi] = useVbenVxeGrid({
       },
     },
     rowConfig: { keyField: 'id' },
-    toolbarConfig: { custom: true, export: false, refresh: true, search: true, zoom: true },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: true,
+      search: true,
+      zoom: true,
+    },
   } as VxeTableGridOptions,
 });
 
 function onCreate() {
   formDrawerApi.setData({}).open();
+}
+
+function onEdit(row: TkUser) {
+  formDrawerApi.setData(row).open();
 }
 
 function onStatusChange(row: TkUser) {
@@ -131,10 +161,13 @@ const genderMap: Record<number, string> = {
         </span>
       </template>
       <template #action="{ row }">
+        <Button type="link" size="small" @click="onEdit(row)">编辑</Button>
         <Button type="link" size="small" @click="onStatusChange(row)">
           {{ row.status === 1 ? '禁用' : '启用' }}
         </Button>
-        <Button type="link" size="small" danger @click="onDelete(row)">删除</Button>
+        <Button type="link" size="small" danger @click="onDelete(row)">
+          删除
+        </Button>
       </template>
     </Grid>
   </Page>

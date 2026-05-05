@@ -15,6 +15,7 @@ export interface TkUser {
 }
 
 export interface TkUserFormData {
+  id?: number;
   phone: string;
   password: string;
   nickname?: string;
@@ -24,11 +25,15 @@ export interface TkUserFormData {
 }
 
 export function createTkUser(data: TkUserFormData) {
-  return requestClient.post<void>(`${API_PREFIX}/create`, data);
+  return requestClient.post<void>(`${API_PREFIX}/add`, data);
+}
+
+export function updateTkUser(data: TkUserFormData) {
+  return requestClient.post<void>(`${API_PREFIX}/update`, data);
 }
 
 export function getTkUserList(params?: Record<string, any>) {
-  return requestClient.get<TkUser[]>(`${API_PREFIX}/list`, params);
+  return requestClient.get<TkUser[]>(`${API_PREFIX}/list`, { params });
 }
 
 export function deleteTkUser(id: number) {
@@ -56,6 +61,9 @@ export function updateProfile(data: Partial<UserProfile>) {
   return requestClient.post<void>(`${API_PREFIX}/update_profile`, data);
 }
 
-export function updatePassword(data: { old_password: string; new_password: string }) {
+export function updatePassword(data: {
+  new_password: string;
+  old_password: string;
+}) {
   return requestClient.post<void>(`${API_PREFIX}/update_password`, data);
 }

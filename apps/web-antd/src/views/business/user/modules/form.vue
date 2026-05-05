@@ -16,24 +16,33 @@ import {
   RadioGroup,
 } from 'ant-design-vue';
 
-import { createTkUser } from '#/api/business/user';
+import { createTkUser, updateTkUser } from '#/api/business/user';
 
+defineOptions({ name: 'TkUserForm' });
+
+const emit = defineEmits<{ success: [] }>();
+const isEdit = ref(false);
 const [Drawer, drawerApi] = useVbenDrawer({
   onOpenChange: async (isOpen) => {
     if (isOpen) {
-      formData.value = {
-        phone: '',
-        password: '',
-        nickname: '',
-        email: '',
-        gender: 0,
-        position: '',
-      };
+      const data = drawerApi.getData<TkUserFormData>();
+      if (data?.id) {
+        isEdit.value = true;
+        formData.value = { ...data, password: '' };
+      } else {
+        isEdit.value = false;
+        formData.value = {
+          phone: '',
+          password: '',
+          nickname: '',
+          email: '',
+          gender: 0,
+          position: '',
+        };
+      }
     }
   },
 });
-
-defineOptions({ name: 'TkUserForm' });
 
 const loading = ref(false);
 
@@ -52,30 +61,33 @@ const genderOptions = [
   { label: '女', value: 2 },
 ];
 
-const title = computed(() => '新增用户');
+const title = computed(() => (isEdit.value ? '编辑用户' : '新增用户'));
 
 const handleSubmit = async () => {
   if (!formData.value.phone) {
     message.error('请输入手机号');
     return;
   }
-  if (!formData.value.password) {
+  if (!isEdit.value && !formData.value.password) {
     message.error('请输入密码');
     return;
   }
-  
+
   loading.value = true;
   try {
-    await createTkUser(formData.value);
-    message.success('创建成功');
+    if (isEdit.value) {
+      await updateTkUser(formData.value);
+      message.success('更新成功');
+    } else {
+      await createTkUser(formData.value);
+      message.success('创建成功');
+    }
     drawerApi.close();
     emit('success');
   } finally {
     loading.value = false;
   }
 };
-
-const emit = defineEmits<{ success: [] }>();
 </script>
 
 <template>
@@ -88,7 +100,7 @@ const emit = defineEmits<{ success: [] }>();
           :maxlength="11"
         />
       </FormItem>
-      <FormItem label="密码" required>
+      <FormItem label="密码" required v-if="!isEdit">
         <InputPassword
           v-model:value="formData.password"
           placeholder="请输入密码（6-20位）"
