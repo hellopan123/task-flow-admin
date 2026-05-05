@@ -75,3 +75,7 @@ export function batchAssignTasks(task_ids: number[], owner_id: number) {
 export function getTaskMetrics() {
   return requestClient.get<any>(`${API_PREFIX}/metrics`);
 }
+
+export function getTaskStatistics(project_id?: number) {
+  return requestClient.get<any>(`${API_PREFIX}/statistics`, { params: { project_id } });
+}

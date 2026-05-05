@@ -53,6 +53,10 @@ export function deleteProject(id: number) {
   return requestClient.delete<void>(`${API_PREFIX}/delete`, { params: { id } });
 }
 
+export function updateProjectStatus(id: number, status: number) {
+  return requestClient.patch<void>(`${API_PREFIX}/update_status`, { id, status });
+}
+
 export function addProjectMembers(id: number, member_ids: number[]) {
     return requestClient.post(`${API_PREFIX}/add_members`, { id, member_ids });
 }
