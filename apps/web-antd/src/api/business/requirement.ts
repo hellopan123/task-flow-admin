@@ -1,61 +1,51 @@
 import { requestClient } from '#/api/request';
 
-const API_PREFIX = '/business';
+const API_PREFIX = '/requirement';
 
 export interface Requirement {
   id: number;
-  requirementName: string;
-  requirementCode?: string;
+  title: string;
   description?: string;
-  sourceType: number;
-  sourceFileName?: string;
-  projectId?: number;
-  projectName?: string;
-  priority: number;
+  project_id: number;
   status: number;
-  ownerId?: number;
-  ownerName?: string;
-  taskCount: number;
-  completedTaskCount: number;
-  progress: number;
-  startDate?: string;
-  endDate?: string;
-  createTime: string;
+  priority: number;
+  start_date?: string;
+  end_date?: string;
+  create_time: string;
 }
 
 export interface RequirementParams {
   page?: number;
-  pageSize?: number;
-  requirementName?: string;
-  projectId?: number;
+  limit?: number;
+  title?: string;
+  project_id?: number;
   status?: number;
-  priority?: number;
 }
 
 export function getRequirementList(params?: RequirementParams) {
-  return requestClient.get<{ list: Requirement[]; total: number }>(`${API_PREFIX}/requirement/list`, { params });
+  return requestClient.get<{ list: Requirement[]; count: number }>(`${API_PREFIX}/list`, { params });
+}
+
+export function getRequirementsByProject(project_id: number) {
+  return requestClient.get<Requirement[]>(`${API_PREFIX}/by_project`, { params: { project_id } });
 }
 
 export function getRequirementDetail(id: number) {
-  return requestClient.get<Requirement>(`${API_PREFIX}/requirement/${id}`);
+  return requestClient.get<Requirement>(`${API_PREFIX}/detail`, { params: { id } });
 }
 
 export function createRequirement(data: Partial<Requirement>) {
-  return requestClient.post<Requirement>(`${API_PREFIX}/requirement`, data);
+  return requestClient.post<Requirement>(`${API_PREFIX}/create`, data);
 }
 
 export function updateRequirement(id: number, data: Partial<Requirement>) {
-  return requestClient.put<Requirement>(`${API_PREFIX}/requirement/${id}`, data);
+  return requestClient.put<void>(`${API_PREFIX}/update`, { id, ...data });
 }
 
 export function updateRequirementStatus(id: number, status: number) {
-  return requestClient.patch(`${API_PREFIX}/requirement/${id}/status`, { status });
+  return requestClient.patch<void>(`${API_PREFIX}/update_status`, { id, status });
 }
 
 export function deleteRequirement(id: number) {
-  return requestClient.delete(`${API_PREFIX}/requirement/${id}`);
-}
-
-export function exportRequirements(params?: RequirementParams) {
-  return requestClient.get(`${API_PREFIX}/requirement/export`, { params, responseType: 'blob' });
+  return requestClient.delete<void>(`${API_PREFIX}/delete`, { params: { id } });
 }

@@ -10,7 +10,7 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { notification } from 'ant-design-vue';
 import { defineStore } from 'pinia';
 
-import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
+import { loginApi, logoutApi, userInfoApi } from '#/api';
 import { $t } from '#/locales';
 
 export const useAuthStore = defineStore('auth', () => {
@@ -33,7 +33,8 @@ export const useAuthStore = defineStore('auth', () => {
     let userInfo: null | UserInfo = null;
     try {
       loginLoading.value = true;
-      const { access_token, refresh_token, expires_in } = await loginApi(params);
+      const { access_token, refresh_token, expires_in } =
+        await loginApi(params);
 
       // 如果成功获取到 accessToken
       if (access_token) {
@@ -49,7 +50,7 @@ export const useAuthStore = defineStore('auth', () => {
 
         userInfo = await fetchUserInfo();
         userStore.setUserInfo(userInfo);
-        //accessStore.setAccessCodes(accessCodes);
+        // accessStore.setAccessCodes(accessCodes);
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -100,7 +101,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function fetchUserInfo() {
     let userInfo: null | UserInfo = null;
-    userInfo = await getUserInfoApi();
+    userInfo = await userInfoApi();
     console.log('userInfo---', userInfo);
     userStore.setUserInfo(userInfo);
     return userInfo;

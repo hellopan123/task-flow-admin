@@ -19,6 +19,22 @@ export namespace AuthApi {
     refresh_token: string;
     expires_in: number;
   }
+  export interface UserInfo {
+    id: number;
+    username: string;
+    nickname: string;
+    avatar?: string;
+    email?: string;
+    phone?: string;
+    gender: number;
+    status: number;
+    is_super: number;
+    last_login_ip?: string;
+    last_login_time?: string;
+    remark?: string;
+    create_time: string;
+    update_time: string;
+  }
 }
 
 /**
@@ -31,14 +47,16 @@ export async function loginApi(data: AuthApi.LoginParams) {
 /**
  * 刷新accessToken
  */
-export async function refreshTokenApi(refreshToken: string| null) {
-  return baseRequestClient.post<AuthApi.RefreshTokenResult>('/auth/refresh_token',
+export async function refreshTokenApi(refreshToken: null | string) {
+  return baseRequestClient.post<AuthApi.RefreshTokenResult>(
+    '/auth/refresh_token',
     {
       refresh_token: refreshToken,
     },
- {
-    withCredentials: true,
-  });
+    {
+      withCredentials: true,
+    },
+  );
 }
 
 /**
@@ -51,8 +69,8 @@ export async function logoutApi() {
 }
 
 /**
- * 获取用户权限码
+ * 获取用户信息
  */
-export async function getAccessCodesApi() {
-  return requestClient.get<string[]>('/auth/codes');
+export async function userInfoApi() {
+  return requestClient.get('/user_info');
 }

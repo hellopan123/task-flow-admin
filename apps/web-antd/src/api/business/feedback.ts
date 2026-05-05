@@ -1,41 +1,28 @@
 import { requestClient } from '#/api/request';
 
-const API_PREFIX = '/business';
+const API_PREFIX = '/feedback';
 
 export interface Feedback {
   id: number;
-  userId: number;
-  userName?: string;
-  feedbackType: number;
   content: string;
-  images?: string;
   contact?: string;
-  status: number;
-  reply?: string;
-  replyTime?: string;
-  replyByName?: string;
-  createTime: string;
+  images?: string;
+  create_time: string;
 }
 
 export interface FeedbackParams {
-  page?: number;
-  pageSize?: number;
-  feedbackType?: number;
-  status?: number;
+    page?: number;
+    limit?: number;
 }
 
 export function getFeedbackList(params?: FeedbackParams) {
-  return requestClient.get<{ list: Feedback[]; total: number }>(`${API_PREFIX}/feedback/list`, { params });
+  return requestClient.get<{ list: Feedback[]; count: number }>(`${API_PREFIX}/list`, { params });
 }
 
 export function getFeedbackDetail(id: number) {
-  return requestClient.get<Feedback>(`${API_PREFIX}/feedback/${id}`);
+  return requestClient.get<Feedback>(`${API_PREFIX}/detail`, { params: { id } });
 }
 
-export function replyFeedback(id: number, reply: string) {
-  return requestClient.post(`${API_PREFIX}/feedback/${id}/reply`, { reply });
-}
-
-export function deleteFeedback(id: number) {
-  return requestClient.delete(`${API_PREFIX}/feedback/${id}`);
+export function createFeedback(data: { content: string; contact?: string; images?: string }) {
+  return requestClient.post<void>(`${API_PREFIX}/create`, data);
 }

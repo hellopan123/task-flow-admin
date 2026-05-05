@@ -1,0 +1,10 @@
+- [ ] Update `src/api/core/auth.ts`
+- [ ] Update `src/api/core/user.ts`
+- [ ] Update `src/api/business/project.ts`
+- [ ] Update `src/api/business/task.ts`
+- [ ] Update `src/api/business/requirement.ts`
+- [ ] Update `src/api/business/notification.ts`
+- [ ] Update `src/api/business/feedback.ts`
+- [ ] Update `src/api/business/faq.ts`
+- [ ] Update `src/api/business/group.ts`
+- [ ] Verify changes

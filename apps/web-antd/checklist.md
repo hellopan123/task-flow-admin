@@ -1,0 +1,8 @@
+- [ ] Ensure all API calls match `task-api` Client API endpoints.
+- [ ] Remove any Admin-only API calls that are not supported by the Client API.
+- [ ] Verify `GET`, `POST`, `PUT`, `DELETE` methods are used correctly.
+- [ ] Ensure query parameters and body data are passed correctly.
+- [ ] Check if `API_PREFIX` is used correctly or removed.
+- [ ] Verify `getAccessCodesApi` in `auth.ts` is removed or fixed.
+- [ ] Verify `getUserInfoApi` in `user.ts` is corrected.
+- [ ] Verify `Project`, `Task`, `Requirement`, `Notification`, `Feedback`, `Faq`, `Group` API modules are updated.

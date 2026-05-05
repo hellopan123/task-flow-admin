@@ -1,7 +1,10 @@
 /**
  * 该文件可自行根据业务逻辑进行调整
  */
-import type { InternalAxiosRequestConfig, RequestClientOptions } from '@vben/request';
+import type {
+  InternalAxiosRequestConfig,
+  RequestClientOptions,
+} from '@vben/request';
 
 import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
@@ -16,12 +19,11 @@ import { useAccessStore } from '@vben/stores';
 import { message } from 'ant-design-vue';
 
 import { useAuthStore } from '#/store';
+import { encrypt, formatToken } from '#/utils';
 
 import { refreshTokenApi } from './core';
-import { encrypt,formatToken } from '#/utils';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
-
 
 /**
  * Axios请求拦截器 - 请求发送前的安全处理与参数补充
@@ -91,7 +93,6 @@ async function baseRequestFulfilled(config: InternalAxiosRequestConfig<any>) {
   return config;
 }
 
-
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
     ...options,
@@ -121,7 +122,6 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    * 刷新token逻辑
    */
   async function doRefreshToken() {
-    
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi(accessStore.refreshToken);
     accessStore.setAccessToken(resp.access_token);
@@ -130,11 +130,9 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     return resp.access_token;
   }
 
-
-
   // 请求头处理
   client.addRequestInterceptor({
-    fulfilled: baseRequestFulfilled
+    fulfilled: baseRequestFulfilled,
   });
 
   // 处理返回的响应数据格式
